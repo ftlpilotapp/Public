@@ -70,13 +70,19 @@
   <div class="msg" id="m2"></div>
   <button id="b2">Potwierdź i pobierz aplikację</button>
   <button class="sec" id="back">Zmień adres / wyślij ponownie</button>
+  <button class="sec" id="noCode">Kod nie przychodzi?</button>
  </div>
 
- <div class="card hide" id="inst">
-  <h2>Ikona na ekranie głównym</h2>
-  <p class="sub">Aplikacja działa offline. Dodaj ją do ekranu głównego, aby otwierać ją jak zwykłą aplikację.</p>
-  <button id="instBtn">Zainstaluj</button>
+ <div class="card hide" id="st3">
+  <h2>Potwierdzenie e-mailem od Ciebie</h2>
+  <p>Wyślij <b>ze swojej poczty służbowej</b> (<b id="mailShow3"></b>) wiadomość:</p>
+  <p>Do: <b id="srvMail">…</b><br>Temat: <b id="revCode">…</b><br><span class="sub">Treść może być pusta.</span></p>
+  <button class="sec" id="openMail">Otwórz pocztę</button>
+  <div class="msg" id="m3"></div>
+  <button id="b3">Wysłałem – sprawdź</button>
+  <button class="sec" id="back3">Wróć</button>
  </div>
+
  <p class="sub" style="color:#c9d3e6">Zawiera dane z dokumentacji niejawnej – wyłącznie do użytku służbowego.</p>
 </div>
 
@@ -162,20 +168,43 @@ $("b2").onclick = async () => {
   try {
     const r = await call({ a: "code", email: EMAIL, code: c, dev: devId(), ua: navigator.userAgent.slice(0, 200) });
     if (!r.ok) { $("m2").textContent = r.msg || "Kod nieprawidłowy."; return; }
-    localStorage.setItem("pt_tok", r.tok);
-    saveReg(r.email, r.ver);
-    await idb("readwrite", s => { s.put(r.html, "html"); s.put(r.ver, "ver"); });
-    launch(r.html);
+    await finish(r);
   } catch (e) { $("m2").textContent = "Błąd połączenia z serwerem. Spróbuj ponownie."; }
   finally { if ($("b2")) { $("b2").disabled = false; $("b2").textContent = "Potwierdź i pobierz aplikację"; } }
 };
 $("code").addEventListener("keydown", e => { if (e.key === "Enter") $("b2").click(); });
 $("back").onclick = () => { show("st2", false); show("st1"); };
 
-/* ---- Android: przycisk „Zainstaluj” ---- */
-let deferred = null;
-window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferred = e; if ($("inst")) show("inst"); });
-$("instBtn").onclick = async () => { if (!deferred) return; deferred.prompt(); await deferred.userChoice; deferred = null; show("inst", false); };
+/* ---- Android: propozycję instalacji zachowaj na później – przycisk pokaże aplikacja po rejestracji ---- */
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); window.__ptBIP = e; });
+
+/* ---- awaryjnie: potwierdzenie wiadomością wysłaną z poczty służbowej ---- */
+async function finish(r) {
+  localStorage.setItem("pt_tok", r.tok);
+  saveReg(r.email, r.ver);
+  await idb("readwrite", s => { s.put(r.html, "html"); s.put(r.ver, "ver"); });
+  launch(r.html);
+}
+$("noCode").onclick = async () => {
+  $("m2").textContent = "";
+  try {
+    const r = await call({ a: "revstart", email: EMAIL });
+    if (!r.ok) { $("m2").textContent = r.msg || "Nie udało się."; return; }
+    $("mailShow3").textContent = EMAIL; $("srvMail").textContent = r.to; $("revCode").textContent = r.subject;
+    $("openMail").onclick = () => { location.href = "mailto:" + r.to + "?subject=" + encodeURIComponent(r.subject); };
+    show("st2", false); show("st3");
+  } catch (e) { $("m2").textContent = "Błąd połączenia z serwerem. Spróbuj ponownie."; }
+};
+$("b3").onclick = async () => {
+  $("m3").textContent = ""; $("b3").disabled = true; $("b3").textContent = "Sprawdzanie…";
+  try {
+    const r = await call({ a: "revcheck", email: EMAIL, dev: devId(), ua: navigator.userAgent.slice(0, 200) });
+    if (!r.ok) { $("m3").textContent = r.msg || "Nie znaleziono wiadomości."; return; }
+    await finish(r);
+  } catch (e) { $("m3").textContent = "Błąd połączenia z serwerem. Spróbuj ponownie."; }
+  finally { if ($("b3")) { $("b3").disabled = false; $("b3").textContent = "Wysłałem – sprawdź"; } }
+};
+$("back3").onclick = () => { show("st3", false); show("st2"); };
 </script>
 </body>
 </html>
