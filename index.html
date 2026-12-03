@@ -34,56 +34,69 @@
  .sub{font-size:14px;color:#5a6478}
  ol{padding-left:22px;margin:8px 0}
  .hide{display:none}
+ .top{display:flex;justify-content:space-between;align-items:center;margin:8px 0 12px}
+ .top h1{margin:0}
+ .lang{display:flex;gap:6px}
+ .lb{width:auto;margin:0;padding:4px 10px;font-size:14px;border:1px solid #fff;background:transparent;border-radius:16px}
+ .lb.on{background:#fff;color:var(--bg)}
+ .beta{background:#ffd34d;color:#3a2a00;border-radius:12px;padding:10px 14px;margin-bottom:14px;font-weight:600;font-size:15px}
+ .readme{background:#e8ecf4;font-size:15px}
+ .readme h2{font-size:17px}
+ .readme ul{padding-left:20px;margin:6px 0}
  #boot{text-align:center;margin-top:30vh;font-size:18px;opacity:.85}
 </style>
 </head>
 <body>
 <div id="boot">✈ Pilot Tools…</div>
 <div class="wrap hide" id="ui">
- <h1><img src="icon-180.png" alt="">Pilot Tools</h1>
+ <div class="top"><h1><img src="icon-180.png" alt="">Pilot Tools</h1>
+  <div class="lang"><button class="lb" data-l="pl">PL</button><button class="lb" data-l="en">ENG</button></div></div>
+ <div class="beta" data-t="beta"></div>
 
  <!-- iPhone / iPad: najpierw ekran początkowy (osobna pamięć) -->
  <div class="card hide" id="ios">
-  <h2>Najpierw dodaj do ekranu początkowego</h2>
-  <p>Na iPhonie i iPadzie aplikacja z ekranu początkowego może mieć <b>osobną pamięć</b> niż przeglądarka. Zarejestruj ją dopiero po otwarciu z ikony.</p>
-  <ol><li>Dotknij przycisku <b>Udostępnij</b> (kwadrat ze strzałką) – w Safari na dole lub u góry, w Edge na pasku adresu.</li>
-   <li>Wybierz <b>„Do ekranu początkowego”</b> → <b>Dodaj</b>.</li>
-   <li>Zamknij przeglądarkę i otwórz <b>Pilot Tools</b> z ikony.</li></ol>
-  <button class="sec" id="iosSkip">Kontynuuj w przeglądarce</button>
+  <h2 data-t="iosH"></h2>
+  <p data-t="iosP"></p>
+  <ol><li data-t="ios1"></li><li data-t="ios2"></li><li data-t="ios3"></li></ol>
+  <button class="sec" id="iosSkip" data-t="iosSkip"></button>
  </div>
 
  <div class="card hide" id="st1">
-  <p class="disc">Aplikacja jest wyłącznie narzędziem pomocniczym i może zawierać błędy.</p>
-  <h2>Rejestracja</h2>
-  <p>Wpisz służbowy adres e-mail. Aplikacja wyśle na niego jednorazowy kod.</p>
-  <label for="mail">E-mail służbowy</label>
+  <p class="disc" data-t="disc"></p>
+  <h2 data-t="regH"></h2>
+  <p data-t="regP"></p>
+  <label for="mail" data-t="mailL"></label>
   <input id="mail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false">
   <div class="msg" id="m1"></div>
-  <button id="b1">Wyślij kod</button>
+  <button id="b1" data-t="send"></button>
  </div>
 
  <div class="card hide" id="st2">
-  <h2>Kod z e-maila</h2>
-  <p>Kod wysłany na <b id="mailShow"></b>. Ważny 60 minut. Jeśli nie ma go w skrzynce, sprawdź spam i kwarantannę poczty służbowej.</p>
-  <label for="code">Kod (6 cyfr)</label>
+  <h2 data-t="codeH"></h2>
+  <p><span data-t="codeP1"></span> <b id="mailShow"></b>. <span data-t="codeP2"></span></p>
+  <label for="code" data-t="codeL"></label>
   <input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6">
   <div class="msg" id="m2"></div>
-  <button id="b2">Potwierdź i pobierz aplikację</button>
-  <button class="sec" id="back">Zmień adres / wyślij ponownie</button>
-  <button class="sec" id="noCode">Kod nie przychodzi?</button>
+  <button id="b2" data-t="confirm"></button>
+  <button class="sec" id="back" data-t="back"></button>
+  <button class="sec" id="noCode" data-t="noCode"></button>
  </div>
 
  <div class="card hide" id="st3">
-  <h2>Potwierdzenie e-mailem od Ciebie</h2>
-  <p>Wyślij <b>ze swojej poczty służbowej</b> (<b id="mailShow3"></b>) wiadomość:</p>
-  <p>Do: <b id="srvMail">…</b><br>Temat: <b id="revCode">…</b><br><span class="sub">Treść może być pusta.</span></p>
-  <button class="sec" id="openMail">Otwórz pocztę</button>
+  <h2 data-t="revH"></h2>
+  <p><span data-t="revP"></span> (<b id="mailShow3"></b>):</p>
+  <p><span data-t="to"></span> <b id="srvMail">…</b><br><span data-t="subj"></span> <b id="revCode">…</b><br><span class="sub" data-t="empty"></span></p>
+  <button class="sec" id="openMail" data-t="openMail"></button>
   <div class="msg" id="m3"></div>
-  <button id="b3">Wysłałem – sprawdź</button>
-  <button class="sec" id="back3">Wróć</button>
+  <button id="b3" data-t="sent"></button>
+  <button class="sec" id="back3" data-t="back3"></button>
  </div>
 
- <p class="sub" style="color:#c9d3e6">Zawiera dane z dokumentacji niejawnej – wyłącznie do użytku służbowego.</p>
+ <div class="card readme">
+  <h2 data-t="rmH"></h2>
+  <ul><li data-t="rm1"></li><li data-t="rm2"></li><li data-t="rm3"></li><li data-t="rm4"></li></ul>
+ </div>
+ <p class="sub" style="color:#c9d3e6" data-t="conf"></p>
 </div>
 
 <script>
@@ -91,6 +104,33 @@
 /* ====== KONFIGURACJA: adres wdrożenia Google Apps Script (…/exec) ====== */
 const API = "https://script.google.com/macros/s/AKfycbxDjmCYXCuVniugcLilGQc4RP1ZklQLs02Vh__ooki1GTj_36I_GwgenmFgFL6eHAKL/exec";
 
+
+/* ====== JĘZYK ekranu rejestracji (PL / ENG) – wybór przechodzi do aplikacji ====== */
+const TXT={
+ pl:{beta:"Faza testowa – aplikacja jest testowana i może zawierać błędy.",
+  iosH:"Najpierw dodaj do ekranu początkowego",iosP:"Na iPhonie i iPadzie aplikacja z ekranu początkowego może mieć <b>osobną pamięć</b> niż przeglądarka. Zarejestruj ją dopiero po otwarciu z ikony.",
+  ios1:"Dotknij przycisku <b>Udostępnij</b> (kwadrat ze strzałką) – w Safari na dole lub u góry, w Edge na pasku adresu.",ios2:"Wybierz <b>„Do ekranu początkowego”</b> → <b>Dodaj</b>.",ios3:"Zamknij przeglądarkę i otwórz <b>Pilot Tools</b> z ikony.",iosSkip:"Kontynuuj w przeglądarce",
+  disc:"Aplikacja jest wyłącznie narzędziem pomocniczym i może zawierać błędy.",regH:"Rejestracja",regP:"Wpisz służbowy adres e-mail. Aplikacja wyśle na niego jednorazowy kod.",mailL:"E-mail służbowy",send:"Wyślij kod",sending:"Wysyłanie…",
+  codeH:"Kod z e-maila",codeP1:"Kod wysłany na",codeP2:"Ważny 60 minut. Jeśli nie ma go w skrzynce, sprawdź spam i kwarantannę poczty służbowej.",codeL:"Kod (6 cyfr)",confirm:"Potwierdź i pobierz aplikację",downloading:"Pobieranie aplikacji…",back:"Zmień adres / wyślij ponownie",noCode:"Kod nie przychodzi?",
+  revH:"Potwierdzenie e-mailem od Ciebie",revP:"Wyślij <b>ze swojej poczty służbowej</b> wiadomość",to:"Do:",subj:"Temat:",empty:"Treść może być pusta.",openMail:"Otwórz pocztę",sent:"Wysłałem – sprawdź",checking:"Sprawdzanie…",back3:"Wróć",
+  rmH:"Jak to działa",rm1:"Pilot Tools nie instaluje się jak zwykła aplikacja ze sklepu. Na ekranie głównym pojawia się <b>skrót z ikoną</b>, który otwiera aplikację w przeglądarce.",rm2:"Po rejestracji aplikacja działa <b>offline</b> – bez internetu.",rm3:"<b>Aplikacja nie wysyła żadnych danych.</b> Wszystko, co wpiszesz (grafik, godziny, ustawienia), zostaje w telefonie. Internet jest potrzebny tylko do rejestracji i pobrania aktualizacji.",rm4:"Błędy i sugestie: <b>ftl.pilot.app@gmail.com</b>",
+  conf:"Zawiera dane z dokumentacji niejawnej – wyłącznie do użytku służbowego. Prosimy, nie udostępniaj aplikacji nikomu.",
+  badMail:"Adres e-mail nie został zaakceptowany.",offline:"Brak internetu. Rejestracja wymaga połączenia.",net:"Błąd połączenia z serwerem. Spróbuj ponownie.",code6:"Wpisz 6 cyfr z e-maila.",badCode:"Kod nieprawidłowy.",fail:"Nie udało się.",notFound:"Nie znaleziono wiadomości."},
+ en:{beta:"Test phase – the app is being tested and may contain errors.",
+  iosH:"First add it to the Home Screen",iosP:"On iPhone and iPad the app opened from the Home Screen may have <b>separate storage</b> from the browser. Register only after opening it from the icon.",
+  ios1:"Tap the <b>Share</b> button (square with an arrow) – in Safari at the bottom or top, in Edge in the address bar.",ios2:"Choose <b>„Add to Home Screen”</b> → <b>Add</b>.",ios3:"Close the browser and open <b>Pilot Tools</b> from the icon.",iosSkip:"Continue in the browser",
+  disc:"The app is only an aid and may contain errors.",regH:"Registration",regP:"Enter your work e-mail address. The app will send a one-time code to it.",mailL:"Work e-mail",send:"Send code",sending:"Sending…",
+  codeH:"Code from the e-mail",codeP1:"Code sent to",codeP2:"Valid for 60 minutes. If it is not in your inbox, check spam and the quarantine of your work mailbox.",codeL:"Code (6 digits)",confirm:"Confirm and download the app",downloading:"Downloading the app…",back:"Change address / send again",noCode:"No code?",
+  revH:"Confirm with an e-mail from you",revP:"Send a message <b>from your work mailbox</b>",to:"To:",subj:"Subject:",empty:"The message can be empty.",openMail:"Open mail",sent:"I sent it – check",checking:"Checking…",back3:"Back",
+  rmH:"How it works",rm1:"Pilot Tools is not installed like a normal app from a store. A <b>shortcut with an icon</b> appears on your home screen and opens the app in the browser.",rm2:"After registration the app works <b>offline</b> – no internet needed.",rm3:"<b>The app does not send any data.</b> Everything you enter (roster, times, settings) stays on your phone. Internet is only needed to register and download updates.",rm4:"Bugs and suggestions: <b>ftl.pilot.app@gmail.com</b>",
+  conf:"Contains data from restricted documents – for work use only. Please do not share the app with anyone.",
+  badMail:"The e-mail address was not accepted.",offline:"No internet. Registration needs a connection.",net:"Server connection error. Please try again.",code6:"Enter the 6 digits from the e-mail.",badCode:"Wrong code.",fail:"Failed.",notFound:"Message not found."}};
+const SRV_EN={"Adres e-mail nie został zaakceptowany.":"The e-mail address was not accepted.","Za dużo prób. Spróbuj ponownie za godzinę.":"Too many attempts. Try again in an hour.","Dzisiejszy limit wysyłki kodów został wyczerpany. Spróbuj jutro.":"Today's code sending limit has been reached. Try again tomorrow.","Kod wygasł. Wyślij nowy.":"The code has expired. Send a new one.","Za dużo błędnych prób. Wyślij nowy kod.":"Too many wrong attempts. Send a new code.","Kod nieprawidłowy.":"Wrong code.","Osiągnięto limit urządzeń dla tego adresu. Skontaktuj się z administratorem.":"Device limit reached for this address. Contact the administrator.","Dostęp na tym urządzeniu został zablokowany.":"Access on this device has been blocked.","Czas minął. Wróć i zacznij od nowa.":"Time is up. Go back and start again.","Błąd serwera. Spróbuj później.":"Server error. Try later.","Błędne żądanie.":"Bad request."};
+let LG=(()=>{ try{ const ts=JSON.parse(localStorage.getItem("ftl_ts3")||"{}"); if(ts.lang) return ts.lang; }catch(_){} return /^pl/i.test(navigator.language||"pl")?"pl":"en"; })();
+const T=k=>TXT[LG][k]||TXT.pl[k]||k;
+const SM=m=>{ if(LG!=="en"||!m) return m; if(SRV_EN[m]) return SRV_EN[m]; if(/^Wiadomość jeszcze nie dotarła/.test(m)) return "The message has not arrived yet. Wait a moment and check again."+(m.match(/\(temat dokładnie: (.+)\)\.?$/)?" (subject exactly: "+m.match(/\(temat dokładnie: (.+)\)/)[1]+")":""); return m; };
+function applyLang(){ document.documentElement.lang=LG; document.querySelectorAll("[data-t]").forEach(el=>el.innerHTML=T(el.dataset.t)); document.querySelectorAll(".lb").forEach(b=>b.classList.toggle("on",b.dataset.l===LG)); }
+function setLang(l){ LG=l; try{ const ts=JSON.parse(localStorage.getItem("ftl_ts3")||"{}"); ts.lang=l; localStorage.setItem("ftl_ts3",JSON.stringify(ts)); }catch(_){} applyLang(); }
 const $ = id => document.getElementById(id);
 const show = (id, on = true) => $(id).classList.toggle("hide", !on);
 const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
@@ -140,7 +180,8 @@ function saveReg(email, ver) {
   let html = null;
   try { html = await idb("readonly", s => s.get("html")); } catch (_) {}
   if (html) { launch(html); return; }
-  show("boot", false); show("ui");
+  show("boot", false); show("ui"); applyLang();
+  document.querySelectorAll(".lb").forEach(b => b.onclick = () => setLang(b.dataset.l));
   if (isIOS && !standalone) show("ios"); else show("st1");
 })();
 
@@ -149,28 +190,28 @@ $("iosSkip").onclick = () => { show("ios", false); show("st1"); };
 let EMAIL = "";
 $("b1").onclick = async () => {
   const m = $("mail").value.trim().toLowerCase(); $("m1").textContent = "";
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)) { $("m1").textContent = "Adres e-mail nie został zaakceptowany."; return; }
-  if (!navigator.onLine) { $("m1").textContent = "Brak internetu. Rejestracja wymaga połączenia."; return; }
-  $("b1").disabled = true; $("b1").textContent = "Wysyłanie…";
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)) { $("m1").textContent = T("badMail"); return; }
+  if (!navigator.onLine) { $("m1").textContent = T("offline"); return; }
+  $("b1").disabled = true; $("b1").textContent = T("sending");
   try {
     const r = await call({ a: "reg", email: m });
-    if (!r.ok) { $("m1").textContent = r.msg || "Adres e-mail nie został zaakceptowany."; return; }
+    if (!r.ok) { $("m1").textContent = SM(r.msg) || T("badMail"); return; }
     EMAIL = m; $("mailShow").textContent = m; show("st1", false); show("st2"); $("code").focus();
-  } catch (e) { $("m1").textContent = "Błąd połączenia z serwerem. Spróbuj ponownie."; }
-  finally { $("b1").disabled = false; $("b1").textContent = "Wyślij kod"; }
+  } catch (e) { $("m1").textContent = T("net"); }
+  finally { $("b1").disabled = false; $("b1").textContent = T("send"); }
 };
 $("mail").addEventListener("keydown", e => { if (e.key === "Enter") $("b1").click(); });
 
 $("b2").onclick = async () => {
   const c = $("code").value.replace(/\D/g, ""); $("m2").textContent = "";
-  if (c.length !== 6) { $("m2").textContent = "Wpisz 6 cyfr z e-maila."; return; }
-  $("b2").disabled = true; $("b2").textContent = "Pobieranie aplikacji…";
+  if (c.length !== 6) { $("m2").textContent = T("code6"); return; }
+  $("b2").disabled = true; $("b2").textContent = T("downloading");
   try {
     const r = await call({ a: "code", email: EMAIL, code: c, dev: devId(), ua: navigator.userAgent.slice(0, 200) });
-    if (!r.ok) { $("m2").textContent = r.msg || "Kod nieprawidłowy."; return; }
+    if (!r.ok) { $("m2").textContent = SM(r.msg) || T("badCode"); return; }
     await finish(r);
-  } catch (e) { $("m2").textContent = "Błąd połączenia z serwerem. Spróbuj ponownie."; }
-  finally { if ($("b2")) { $("b2").disabled = false; $("b2").textContent = "Potwierdź i pobierz aplikację"; } }
+  } catch (e) { $("m2").textContent = T("net"); }
+  finally { if ($("b2")) { $("b2").disabled = false; $("b2").textContent = T("confirm"); } }
 };
 $("code").addEventListener("keydown", e => { if (e.key === "Enter") $("b2").click(); });
 $("back").onclick = () => { show("st2", false); show("st1"); };
@@ -189,20 +230,20 @@ $("noCode").onclick = async () => {
   $("m2").textContent = "";
   try {
     const r = await call({ a: "revstart", email: EMAIL });
-    if (!r.ok) { $("m2").textContent = r.msg || "Nie udało się."; return; }
+    if (!r.ok) { $("m2").textContent = SM(r.msg) || T("fail"); return; }
     $("mailShow3").textContent = EMAIL; $("srvMail").textContent = r.to; $("revCode").textContent = r.subject;
     $("openMail").onclick = () => { location.href = "mailto:" + r.to + "?subject=" + encodeURIComponent(r.subject); };
     show("st2", false); show("st3");
-  } catch (e) { $("m2").textContent = "Błąd połączenia z serwerem. Spróbuj ponownie."; }
+  } catch (e) { $("m2").textContent = T("net"); }
 };
 $("b3").onclick = async () => {
-  $("m3").textContent = ""; $("b3").disabled = true; $("b3").textContent = "Sprawdzanie…";
+  $("m3").textContent = ""; $("b3").disabled = true; $("b3").textContent = T("checking");
   try {
     const r = await call({ a: "revcheck", email: EMAIL, dev: devId(), ua: navigator.userAgent.slice(0, 200) });
-    if (!r.ok) { $("m3").textContent = r.msg || "Nie znaleziono wiadomości."; return; }
+    if (!r.ok) { $("m3").textContent = SM(r.msg) || T("notFound"); return; }
     await finish(r);
-  } catch (e) { $("m3").textContent = "Błąd połączenia z serwerem. Spróbuj ponownie."; }
-  finally { if ($("b3")) { $("b3").disabled = false; $("b3").textContent = "Wysłałem – sprawdź"; } }
+  } catch (e) { $("m3").textContent = T("net"); }
+  finally { if ($("b3")) { $("b3").disabled = false; $("b3").textContent = T("sent"); } }
 };
 $("back3").onclick = () => { show("st3", false); show("st2"); };
 </script>
