@@ -1,6 +1,6 @@
 // Service worker – przechowuje powłokę aplikacji do pracy offline.
 // Sama aplikacja (pobrana po rejestracji) jest w IndexedDB, nie tutaj.
-const CACHE = "pt-shell-1";
+const CACHE = "pt-shell-2";
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-180.png", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", e => {
