@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0b2a5b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pilot Tools">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Pilot Tools</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+ :root{--bg:#0b2a5b;--fg:#fff;--card:#fff;--ink:#14213d;--red:#c8102e}
+ *{box-sizing:border-box}
+ body{margin:0;min-height:100vh;background:var(--bg);color:var(--fg);font:17px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+  padding:calc(env(safe-area-inset-top,0px) + 20px) 16px calc(env(safe-area-inset-bottom,0px) + 20px)}
+ .wrap{max-width:480px;margin:0 auto}
+ h1{font-size:26px;margin:8px 0 18px;display:flex;align-items:center;gap:10px}
+ h1 img{width:40px;height:40px;border-radius:9px}
+ .card{background:var(--card);color:var(--ink);border-radius:16px;padding:18px;margin-bottom:14px}
+ .card h2{margin:0 0 8px;font-size:19px}
+ .disc{color:var(--red);font-weight:700;margin:0 0 12px}
+ label{display:block;font-weight:600;margin:12px 0 6px}
+ input{width:100%;font-size:19px;padding:12px;border:2px solid var(--ink);border-radius:10px}
+ button{width:100%;margin-top:14px;padding:14px;font-size:17px;font-weight:700;border:0;border-radius:12px;background:var(--bg);color:#fff}
+ button.sec{background:#e8ecf4;color:var(--ink)}
+ button:disabled{opacity:.6}
+ .msg{color:var(--red);font-weight:600;margin-top:10px;min-height:1em}
+ .ok{color:#0a7a3d}
+ .sub{font-size:14px;color:#5a6478}
+ ol{padding-left:22px;margin:8px 0}
+ .hide{display:none}
+ #boot{text-align:center;margin-top:30vh;font-size:18px;opacity:.85}
+</style>
+</head>
+<body>
+<div id="boot">✈ Pilot Tools…</div>
+<div class="wrap hide" id="ui">
+ <h1><img src="icon-180.png" alt="">Pilot Tools</h1>
+
+ <!-- iPhone / iPad: najpierw ekran początkowy (osobna pamięć) -->
+ <div class="card hide" id="ios">
+  <h2>Najpierw dodaj do ekranu początkowego</h2>
+  <p>Na iPhonie i iPadzie aplikacja z ekranu początkowego może mieć <b>osobną pamięć</b> niż przeglądarka. Zarejestruj ją dopiero po otwarciu z ikony.</p>
+  <ol><li>Dotknij przycisku <b>Udostępnij</b> (kwadrat ze strzałką) – w Safari na dole lub u góry, w Edge na pasku adresu.</li>
+   <li>Wybierz <b>„Do ekranu początkowego”</b> → <b>Dodaj</b>.</li>
+   <li>Zamknij przeglądarkę i otwórz <b>Pilot Tools</b> z ikony.</li></ol>
+  <button class="sec" id="iosSkip">Kontynuuj w przeglądarce</button>
+ </div>
+
+ <div class="card hide" id="st1">
+  <p class="disc">Aplikacja jest wyłącznie narzędziem pomocniczym i może zawierać błędy.</p>
+  <h2>Rejestracja</h2>
+  <p>Wpisz służbowy adres e-mail. Aplikacja wyśle na niego jednorazowy kod.</p>
+  <label for="mail">E-mail służbowy</label>
+  <input id="mail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false">
+  <div class="msg" id="m1"></div>
+  <button id="b1">Wyślij kod</button>
+ </div>
+
+ <div class="card hide" id="st2">
+  <h2>Kod z e-maila</h2>
+  <p>Kod wysłany na <b id="mailShow"></b>. Ważny 15 minut. Sprawdź też folder spam.</p>
+  <label for="code">Kod (6 cyfr)</label>
+  <input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6">
+  <div class="msg" id="m2"></div>
+  <button id="b2">Potwierdź i pobierz aplikację</button>
+  <button class="sec" id="back">Zmień adres / wyślij ponownie</button>
+ </div>
+
+ <div class="card hide" id="inst">
+  <h2>Ikona na ekranie głównym</h2>
+  <p class="sub">Aplikacja działa offline. Dodaj ją do ekranu głównego, aby otwierać ją jak zwykłą aplikację.</p>
+  <button id="instBtn">Zainstaluj</button>
+ </div>
+ <p class="sub" style="color:#c9d3e6">Zawiera dane z dokumentacji niejawnej – wyłącznie do użytku służbowego.</p>
+</div>
+
+<script>
+"use strict";
+/* ====== KONFIGURACJA: adres wdrożenia Google Apps Script (…/exec) ====== */
+const API = "__WKLEJ_ADRES_APPS_SCRIPT__";
+
+const $ = id => document.getElementById(id);
+const show = (id, on = true) => $(id).classList.toggle("hide", !on);
+const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const standalone = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
+
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+
+function idb(mode, fn) {
+  return new Promise((res, rej) => {
+    const o = indexedDB.open("pt", 1);
+    o.onupgradeneeded = () => o.result.createObjectStore("kv");
+    o.onerror = () => rej(o.error);
+    o.onsuccess = () => {
+      const tx = o.result.transaction("kv", mode), r = fn(tx.objectStore("kv"));
+      tx.oncomplete = () => res(r && r.result);
+      tx.onerror = () => rej(tx.error);
+    };
+  });
+}
+async function call(body) {
+  const r = await fetch(API, { method: "POST", body: JSON.stringify(body) }); // text/plain – bez preflight
+  if (!r.ok) throw new Error("serwer " + r.status);
+  return r.json();
+}
+function devId() {
+  let d = localStorage.getItem("pt_dev");
+  if (!d) { d = (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)); localStorage.setItem("pt_dev", d); }
+  return d;
+}
+function launch(html) {
+  localStorage.setItem("pt_api", API);
+  document.open(); document.write(html); document.close();
+  // linki potrzebne do instalacji / ikony – po podmianie dokumentu
+  document.head.insertAdjacentHTML("beforeend",
+    '<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png">' +
+    '<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Pilot Tools">');
+}
+function saveReg(email, ver) {
+  let R = null; try { R = JSON.parse(localStorage.getItem("ftl_reg") || "null"); } catch (_) {}
+  R = R || { first: Date.now(), list: [] };
+  if (!R.list.some(x => x.email === email)) R.list.unshift({ email, date: Date.now(), ver });
+  localStorage.setItem("ftl_reg", JSON.stringify(R));
+}
+
+/* ---- start ---- */
+(async () => {
+  let html = null;
+  try { html = await idb("readonly", s => s.get("html")); } catch (_) {}
+  if (html) { launch(html); return; }
+  show("boot", false); show("ui");
+  if (isIOS && !standalone) show("ios"); else show("st1");
+})();
+
+$("iosSkip").onclick = () => { show("ios", false); show("st1"); };
+
+let EMAIL = "";
+$("b1").onclick = async () => {
+  const m = $("mail").value.trim().toLowerCase(); $("m1").textContent = "";
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)) { $("m1").textContent = "Adres e-mail nie został zaakceptowany."; return; }
+  if (!navigator.onLine) { $("m1").textContent = "Brak internetu. Rejestracja wymaga połączenia."; return; }
+  $("b1").disabled = true; $("b1").textContent = "Wysyłanie…";
+  try {
+    const r = await call({ a: "reg", email: m });
+    if (!r.ok) { $("m1").textContent = r.msg || "Adres e-mail nie został zaakceptowany."; return; }
+    EMAIL = m; $("mailShow").textContent = m; show("st1", false); show("st2"); $("code").focus();
+  } catch (e) { $("m1").textContent = "Błąd połączenia z serwerem. Spróbuj ponownie."; }
+  finally { $("b1").disabled = false; $("b1").textContent = "Wyślij kod"; }
+};
+$("mail").addEventListener("keydown", e => { if (e.key === "Enter") $("b1").click(); });
+
+$("b2").onclick = async () => {
+  const c = $("code").value.replace(/\D/g, ""); $("m2").textContent = "";
+  if (c.length !== 6) { $("m2").textContent = "Wpisz 6 cyfr z e-maila."; return; }
+  $("b2").disabled = true; $("b2").textContent = "Pobieranie aplikacji…";
+  try {
+    const r = await call({ a: "code", email: EMAIL, code: c, dev: devId(), ua: navigator.userAgent.slice(0, 200) });
+    if (!r.ok) { $("m2").textContent = r.msg || "Kod nieprawidłowy."; return; }
+    localStorage.setItem("pt_tok", r.tok);
+    saveReg(r.email, r.ver);
+    await idb("readwrite", s => { s.put(r.html, "html"); s.put(r.ver, "ver"); });
+    launch(r.html);
+  } catch (e) { $("m2").textContent = "Błąd połączenia z serwerem. Spróbuj ponownie."; }
+  finally { if ($("b2")) { $("b2").disabled = false; $("b2").textContent = "Potwierdź i pobierz aplikację"; } }
+};
+$("code").addEventListener("keydown", e => { if (e.key === "Enter") $("b2").click(); });
+$("back").onclick = () => { show("st2", false); show("st1"); };
+
+/* ---- Android: przycisk „Zainstaluj” ---- */
+let deferred = null;
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferred = e; if ($("inst")) show("inst"); });
+$("instBtn").onclick = async () => { if (!deferred) return; deferred.prompt(); await deferred.userChoice; deferred = null; show("inst", false); };
+</script>
+</body>
+</html>
