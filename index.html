@@ -43,6 +43,8 @@
  .readme{background:#e8ecf4;font-size:15px}
  .readme h2{font-size:17px}
  .readme ul{padding-left:20px;margin:6px 0}
+ .or{text-align:center;font-size:22px;font-weight:800;margin:18px 0 6px;letter-spacing:2px;color:var(--ink)}
+ .or::before,.or::after{content:"";display:inline-block;width:30%;height:2px;background:#c9d1e0;vertical-align:middle;margin:0 12px}
  #boot{text-align:center;margin-top:30vh;font-size:18px;opacity:.85}
 </style>
 </head>
@@ -69,6 +71,9 @@
   <input id="mail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false">
   <div class="msg" id="m1"></div>
   <button id="b1" data-t="send"></button>
+  <div class="or" data-t="or"></div>
+  <p class="sub" data-t="altP"></p>
+  <button class="sec" id="alt1" data-t="alt"></button>
  </div>
 
  <div class="card hide" id="st2">
@@ -110,7 +115,7 @@ const TXT={
  pl:{beta:"Faza testowa – aplikacja jest testowana i może zawierać błędy.",
   iosH:"Najpierw dodaj do ekranu początkowego",iosP:"Na iPhonie i iPadzie aplikacja z ekranu początkowego może mieć <b>osobną pamięć</b> niż przeglądarka. Zarejestruj ją dopiero po otwarciu z ikony.",
   ios1:"Dotknij przycisku <b>Udostępnij</b> (kwadrat ze strzałką) – w Safari na dole lub u góry, w Edge na pasku adresu.",ios2:"Wybierz <b>„Do ekranu początkowego”</b> → <b>Dodaj</b>.",ios3:"Zamknij przeglądarkę i otwórz <b>Pilot Tools</b> z ikony.",iosSkip:"Kontynuuj w przeglądarce",
-  disc:"Aplikacja jest wyłącznie narzędziem pomocniczym i może zawierać błędy.",regH:"Rejestracja",regP:"Wpisz służbowy adres e-mail. Aplikacja wyśle na niego jednorazowy kod.",mailL:"E-mail służbowy",send:"Wyślij kod",sending:"Wysyłanie…",
+  disc:"Aplikacja jest wyłącznie narzędziem pomocniczym i może zawierać błędy.",regH:"Rejestracja",regP:"Wpisz służbowy adres e-mail. Aplikacja wyśle na niego jednorazowy kod.",mailL:"E-mail służbowy",send:"Wyślij kod",or:"LUB",alt:"Potwierdź e-mailem ze swojej poczty",altP:"Jeśli kod z e-maila nie dociera (np. kwarantanna), wpisz adres powyżej i wyślij krótką wiadomość ze swojej poczty służbowej.",sending:"Wysyłanie…",
   codeH:"Kod z e-maila",codeP1:"Kod wysłany na",codeP2:"Ważny 60 minut. Jeśli nie ma go w skrzynce, sprawdź spam i kwarantannę poczty służbowej.",codeL:"Kod (6 cyfr)",confirm:"Potwierdź i pobierz aplikację",downloading:"Pobieranie aplikacji…",back:"Zmień adres / wyślij ponownie",noCode:"Kod nie przychodzi?",
   revH:"Potwierdzenie e-mailem od Ciebie",revP:"Wyślij <b>ze swojej poczty służbowej</b> wiadomość",to:"Do:",subj:"Temat:",empty:"Treść może być pusta.",openMail:"Otwórz pocztę",sent:"Wysłałem – sprawdź",checking:"Sprawdzanie…",back3:"Wróć",
   rmH:"Jak to działa",rm1:"Pilot Tools nie instaluje się jak zwykła aplikacja ze sklepu. Na ekranie głównym pojawia się <b>skrót z ikoną</b>, który otwiera aplikację w przeglądarce.",rm2:"Po rejestracji aplikacja działa <b>offline</b> – bez internetu.",rm3:"<b>Aplikacja nie wysyła żadnych danych.</b> Wszystko, co wpiszesz (grafik, godziny, ustawienia), zostaje w telefonie. Internet jest potrzebny tylko do rejestracji i pobrania aktualizacji.",rm4:"Błędy i sugestie: <b>ftl.pilot.app@gmail.com</b>",
@@ -119,7 +124,7 @@ const TXT={
  en:{beta:"Test phase – the app is being tested and may contain errors.",
   iosH:"First add it to the Home Screen",iosP:"On iPhone and iPad the app opened from the Home Screen may have <b>separate storage</b> from the browser. Register only after opening it from the icon.",
   ios1:"Tap the <b>Share</b> button (square with an arrow) – in Safari at the bottom or top, in Edge in the address bar.",ios2:"Choose <b>„Add to Home Screen”</b> → <b>Add</b>.",ios3:"Close the browser and open <b>Pilot Tools</b> from the icon.",iosSkip:"Continue in the browser",
-  disc:"The app is only an aid and may contain errors.",regH:"Registration",regP:"Enter your work e-mail address. The app will send a one-time code to it.",mailL:"Work e-mail",send:"Send code",sending:"Sending…",
+  disc:"The app is only an aid and may contain errors.",regH:"Registration",regP:"Enter your work e-mail address. The app will send a one-time code to it.",mailL:"Work e-mail",send:"Send code",or:"OR",alt:"Confirm with an e-mail from your mailbox",altP:"If the e-mail code does not arrive (e.g. quarantine), enter your address above and send a short message from your work mailbox.",sending:"Sending…",
   codeH:"Code from the e-mail",codeP1:"Code sent to",codeP2:"Valid for 60 minutes. If it is not in your inbox, check spam and the quarantine of your work mailbox.",codeL:"Code (6 digits)",confirm:"Confirm and download the app",downloading:"Downloading the app…",back:"Change address / send again",noCode:"No code?",
   revH:"Confirm with an e-mail from you",revP:"Send a message <b>from your work mailbox</b>",to:"To:",subj:"Subject:",empty:"The message can be empty.",openMail:"Open mail",sent:"I sent it – check",checking:"Checking…",back3:"Back",
   rmH:"How it works",rm1:"Pilot Tools is not installed like a normal app from a store. A <b>shortcut with an icon</b> appears on your home screen and opens the app in the browser.",rm2:"After registration the app works <b>offline</b> – no internet needed.",rm3:"<b>The app does not send any data.</b> Everything you enter (roster, times, settings) stays on your phone. Internet is only needed to register and download updates.",rm4:"Bugs and suggestions: <b>ftl.pilot.app@gmail.com</b>",
@@ -226,15 +231,23 @@ async function finish(r) {
   await idb("readwrite", s => { s.put(r.html, "html"); s.put(r.ver, "ver"); });
   launch(r.html);
 }
-$("noCode").onclick = async () => {
-  $("m2").textContent = "";
+async function startRev(msgId, fromId) {
+  $(msgId).textContent = "";
   try {
     const r = await call({ a: "revstart", email: EMAIL });
-    if (!r.ok) { $("m2").textContent = SM(r.msg) || T("fail"); return; }
+    if (!r.ok) { $(msgId).textContent = SM(r.msg) || T("fail"); return; }
     $("mailShow3").textContent = EMAIL; $("srvMail").textContent = r.to; $("revCode").textContent = r.subject;
     $("openMail").onclick = () => { location.href = "mailto:" + r.to + "?subject=" + encodeURIComponent(r.subject); };
-    show("st2", false); show("st3");
-  } catch (e) { $("m2").textContent = T("net"); }
+    BACK3 = fromId; show(fromId, false); show("st3");
+  } catch (e) { $(msgId).textContent = T("net"); }
+}
+let BACK3 = "st2";
+$("noCode").onclick = () => startRev("m2", "st2");
+$("alt1").onclick = () => {
+  const m = $("mail").value.trim().toLowerCase(); $("m1").textContent = "";
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)) { $("m1").textContent = T("badMail"); return; }
+  if (!navigator.onLine) { $("m1").textContent = T("offline"); return; }
+  EMAIL = m; startRev("m1", "st1");
 };
 $("b3").onclick = async () => {
   $("m3").textContent = ""; $("b3").disabled = true; $("b3").textContent = T("checking");
@@ -245,7 +258,7 @@ $("b3").onclick = async () => {
   } catch (e) { $("m3").textContent = T("net"); }
   finally { if ($("b3")) { $("b3").disabled = false; $("b3").textContent = T("sent"); } }
 };
-$("back3").onclick = () => { show("st3", false); show("st2"); };
+$("back3").onclick = () => { show("st3", false); show(BACK3); };
 </script>
 </body>
 </html>
