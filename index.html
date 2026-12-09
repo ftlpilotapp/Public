@@ -113,8 +113,8 @@ const API = "https://script.google.com/macros/s/AKfycbxDjmCYXCuVniugcLilGQc4RP1Z
 /* ====== JĘZYK ekranu rejestracji (PL / ENG) – wybór przechodzi do aplikacji ====== */
 const TXT={
  pl:{beta:"Faza testowa – aplikacja jest testowana i może zawierać błędy.",
-  iosH:"Najpierw dodaj do ekranu początkowego",iosP:"Na iPhonie i iPadzie aplikacja z ekranu początkowego może mieć <b>osobną pamięć</b> niż przeglądarka. Zarejestruj ją dopiero po otwarciu z ikony.",
-  ios1:"Dotknij przycisku <b>Udostępnij</b> (kwadrat ze strzałką) – w Safari na dole lub u góry, w Edge na pasku adresu.",ios2:"Wybierz <b>„Do ekranu początkowego”</b> → <b>Dodaj</b>.",ios3:"Zamknij przeglądarkę i otwórz <b>Pilot Tools</b> z ikony.",iosSkip:"Kontynuuj w przeglądarce",
+  iosH:"Najpierw dodaj do ekranu początkowego",iosP:"Na iPhonie i iPadzie ikona na ekranie początkowym ma <b>osobną pamięć</b> i nie widzi rejestracji z przeglądarki. Dlatego najpierw dodaj ikonę, a zarejestruj się dopiero po otwarciu aplikacji z ikony – wtedy rejestrujesz się tylko raz.",
+  ios1:"Dotknij przycisku <b>Udostępnij</b> (kwadrat ze strzałką) – w Safari na dole lub u góry, w Chrome i Edge w pasku adresu po prawej.",ios2:"Wybierz <b>„Do ekranu początkowego”</b> → <b>Dodaj</b>.",ios3:"Zamknij przeglądarkę i otwórz <b>Pilot Tools</b> z ikony.",iosSkip:"Nie mogę dodać ikony – zarejestruj w przeglądarce",iosWarn:"Rejestracja w przeglądarce nie przeniesie się do ikony. Jeśli później dodasz ikonę, trzeba będzie zarejestrować się jeszcze raz. Kontynuować?",
   disc:"Aplikacja jest wyłącznie narzędziem pomocniczym i może zawierać błędy.",regH:"Rejestracja",regP:"Wpisz służbowy adres e-mail. Aplikacja wyśle na niego jednorazowy kod.",mailL:"E-mail służbowy",send:"Wyślij kod",or:"LUB",alt:"Potwierdź e-mailem ze swojej poczty",altP:"Jeśli kod z e-maila nie dociera (np. kwarantanna), wpisz adres powyżej i wyślij krótką wiadomość ze swojej poczty służbowej.",sending:"Wysyłanie…",
   codeH:"Kod z e-maila",codeP1:"Kod wysłany na",codeP2:"Ważny 60 minut. Jeśli nie ma go w skrzynce, sprawdź spam i kwarantannę poczty służbowej.",codeL:"Kod (6 cyfr)",confirm:"Potwierdź i pobierz aplikację",downloading:"Pobieranie aplikacji…",back:"Zmień adres / wyślij ponownie",noCode:"Kod nie przychodzi?",
   revH:"Potwierdzenie e-mailem od Ciebie",revP:"Wyślij <b>ze swojej poczty służbowej</b> wiadomość",to:"Do:",subj:"Temat:",empty:"Treść może być pusta.",openMail:"Otwórz pocztę",sent:"Wysłałem – sprawdź",checking:"Sprawdzanie…",back3:"Wróć",
@@ -122,8 +122,8 @@ const TXT={
   conf:"Zawiera dane z dokumentacji niejawnej – wyłącznie do użytku służbowego. Prosimy, nie udostępniaj aplikacji nikomu.",
   badMail:"Adres e-mail nie został zaakceptowany.",offline:"Brak internetu. Rejestracja wymaga połączenia.",net:"Błąd połączenia z serwerem. Spróbuj ponownie.",code6:"Wpisz 6 cyfr z e-maila.",badCode:"Kod nieprawidłowy.",fail:"Nie udało się.",notFound:"Nie znaleziono wiadomości."},
  en:{beta:"Test phase – the app is being tested and may contain errors.",
-  iosH:"First add it to the Home Screen",iosP:"On iPhone and iPad the app opened from the Home Screen may have <b>separate storage</b> from the browser. Register only after opening it from the icon.",
-  ios1:"Tap the <b>Share</b> button (square with an arrow) – in Safari at the bottom or top, in Edge in the address bar.",ios2:"Choose <b>„Add to Home Screen”</b> → <b>Add</b>.",ios3:"Close the browser and open <b>Pilot Tools</b> from the icon.",iosSkip:"Continue in the browser",
+  iosH:"First add it to the Home Screen",iosP:"On iPhone and iPad the Home Screen icon has <b>separate storage</b> and does not see a registration made in the browser. So add the icon first and register only after opening the app from the icon – then you register just once.",
+  ios1:"Tap the <b>Share</b> button (square with an arrow) – in Safari at the bottom or top, in Chrome and Edge in the address bar on the right.",ios2:"Choose <b>„Add to Home Screen”</b> → <b>Add</b>.",ios3:"Close the browser and open <b>Pilot Tools</b> from the icon.",iosSkip:"I can't add the icon – register in the browser",iosWarn:"A registration in the browser does not carry over to the icon. If you add the icon later, you will have to register again. Continue?",
   disc:"The app is only an aid and may contain errors.",regH:"Registration",regP:"Enter your work e-mail address. The app will send a one-time code to it.",mailL:"Work e-mail",send:"Send code",or:"OR",alt:"Confirm with an e-mail from your mailbox",altP:"If the e-mail code does not arrive (e.g. quarantine), enter your address above and send a short message from your work mailbox.",sending:"Sending…",
   codeH:"Code from the e-mail",codeP1:"Code sent to",codeP2:"Valid for 60 minutes. If it is not in your inbox, check spam and the quarantine of your work mailbox.",codeL:"Code (6 digits)",confirm:"Confirm and download the app",downloading:"Downloading the app…",back:"Change address / send again",noCode:"No code?",
   revH:"Confirm with an e-mail from you",revP:"Send a message <b>from your work mailbox</b>",to:"To:",subj:"Subject:",empty:"The message can be empty.",openMail:"Open mail",sent:"I sent it – check",checking:"Checking…",back3:"Back",
@@ -190,7 +190,7 @@ function saveReg(email, ver) {
   if (isIOS && !standalone) show("ios"); else show("st1");
 })();
 
-$("iosSkip").onclick = () => { show("ios", false); show("st1"); };
+$("iosSkip").onclick = () => { if (!confirm(T("iosWarn"))) return; show("ios", false); show("st1"); };
 
 let EMAIL = "";
 $("b1").onclick = async () => {
